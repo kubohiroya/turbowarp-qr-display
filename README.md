@@ -216,6 +216,6 @@ TurboWarp TM is not affiliated with this project.
 SPDX-License-Identifier: MPL-2.0
 
 
-## 固定入力の編集
+## Fixed input editing
 
-既定OFFの固定入力フォームと既存データの保持規則は[固定入力エディターの契約](docs/fixed-input-editors.ja.md)を参照してください。
+For the fixed input forms, which are off by default, and the rules for preserving existing data, see the [fixed input editor contract](docs/fixed-input-editors.ja.md) (Japanese).
