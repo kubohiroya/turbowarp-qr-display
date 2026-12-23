@@ -21,9 +21,9 @@ camera, for example with `@kubohiroya/turbowarp-zxing`.
 
 ## Runnable sample
 
-[**Open the demo in TurboWarp Editor**](https://turbowarp.org/editor?project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-qr-display%2Fsamples%2Fshow-and-hide-qr.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-qr-display/samples/show-and-hide-qr.sb3)
+[**Open the demo in TurboWarp Plus Editor**](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-qr-display%2Fsamples%2Fshow-and-hide-qr.sb3) · [Download the SB3](https://kubohiroya.github.io/turbowarp-qr-display/samples/show-and-hide-qr.sb3)
 
-Select **Run without sandbox**, then **Allow**, and click the green flag.
+Click the green flag.
 A QR for Hello, TurboWarp! appears. Space restores the sprite.
 
 Editable sources and expected results: [`samples/README.md`](samples/README.md).
