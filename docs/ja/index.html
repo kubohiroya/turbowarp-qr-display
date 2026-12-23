@@ -9,6 +9,7 @@
   <link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/turbowarp-qr-display/">
   <link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/turbowarp-qr-display/ja/">
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/package-overview.css">
 </head>
 <body>
   <header class="topbar"><div class="topbar-inner">
@@ -16,9 +17,19 @@
     <nav class="nav" aria-label="Sections"><a href="#blocks">ブロック</a><a href="#api">API</a><a href="#setup">準備</a></nav>
   </div></header>
   <main>
+    <section class="package-overview" data-package-overview aria-labelledby="overview-purpose">
+      <div class="overview-panel">
+        <p class="overview-name">QR Display</p>
+        <h1 class="overview-purpose" id="overview-purpose">文字をQRコードにする</h1>
+        <div class="overview-example" role="img" aria-label="HELLOをQRコードにしてスプライトに表示する。">
+          <span class="overview-value">HELLO</span>
+          <span aria-hidden="true">→</span>
+          <img class="overview-qr" width="116" height="116" src="../assets/hello-qr.svg" alt="">
+        </div>
+      </div>
+    </section>
     <section class="hero">
-      <div><p class="eyebrow">TurboWarp QR output</p><h1>文字列をQRコードにしてスプライトに表示する。</h1>
-      <p class="lede">TurboWarp QR Displayは、スプライトのコスチュームを変更せずにQRコードへ置き換えて表示します。隠したとき・止めたとき・スプライトを削除したときに元のコスチュームへ戻ります。</p></div>
+      <div><p class="lede">TurboWarp QR Displayは、スプライトのコスチュームを変更せずにQRコードへ置き換えて表示します。隠したとき・止めたとき・スプライトを削除したときに元のコスチュームへ戻ります。</p></div>
       <div class="panel"><span class="block">show profile as QR code with error correction H</span><span class="block">hide QR code</span></div>
     </section>
     <section class="section" id="blocks"><h2>ブロック</h2><div class="grid">
@@ -43,6 +54,6 @@ const svg = qr.createQrSvg(text, 'M');</code></pre>
 <!-- The shared TurboWarp Plus header. It inserts itself at the top of the
      page in a shadow root, so it cannot disturb the styles below. -->
 <script type="module"
-        src="https://kubohiroya.github.io/turbowarp-plus-site-header/dist/auto.js"></script>
+        src="https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-plus-site-header@0.2.1/dist/auto.js"></script>
 </body>
 </html>
