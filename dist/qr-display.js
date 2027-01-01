@@ -3,7 +3,7 @@
 // Description: Show any text as a QR code on a TurboWarp sprite.
 // By: Hiroya Kubo
 // License: MPL-2.0
-// Version: 0.8.4
+// Version: 0.8.5
 // Package: @kubohiroya/turbowarp-qr-display
 // Repository: https://github.com/kubohiroya/turbowarp-qr-display
 
