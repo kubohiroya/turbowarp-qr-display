@@ -45,7 +45,7 @@ var extensionConfig = {
 	blockIconURI: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGcgZmlsbD0iI0ZGQUIxOSI+PHJlY3QgeD0iOSIgeT0iOSIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41Ii8+PHJlY3QgeD0iMjciIHk9IjkiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIvPjxyZWN0IHg9IjkiIHk9IjI3IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiLz48L2c+PGcgZmlsbD0iI2ZmZiI+PHJlY3QgeD0iMTMiIHk9IjEzIiB3aWR0aD0iNCIgaGVpZ2h0PSI0Ii8+PHJlY3QgeD0iMzEiIHk9IjEzIiB3aWR0aD0iNCIgaGVpZ2h0PSI0Ii8+PHJlY3QgeD0iMTMiIHk9IjMxIiB3aWR0aD0iNCIgaGVpZ2h0PSI0Ii8+PC9nPjxyZWN0IHg9IjI5IiB5PSIyOSIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9IiM0Qzk3RkYiLz48L3N2Zz4="
 };
 //#endregion
-//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.11.5_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-schema.js
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-schema.js
 var numberToken = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u;
 var invalidNumber = Object.freeze({
 	kind: "invalid",
@@ -74,6 +74,110 @@ function parseFixedNumberInput(input) {
 		token,
 		value
 	}) : invalidNumber;
+}
+//#endregion
+//#region node_modules/.pnpm/@kubohiroya+turbowarp-extension-data-editor@0.13.8_react@18.3.1/node_modules/@kubohiroya/turbowarp-extension-data-editor/dist/fixed-input-owner.js
+/** Registers at once, and again for each project until disposed. */
+function startRegistration(scratch, runtime, definitions) {
+	const { gui = {} } = scratch || {};
+	const api = gui.blockEditors;
+	if (!api || api.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return void 0;
+	const events = runtime || {};
+	const removers = [];
+	let registered = false;
+	let disposed = false;
+	let between = false;
+	const release = () => {
+		registered = false;
+		for (const remove of removers.splice(0).reverse()) remove();
+	};
+	const register = () => {
+		if (disposed || registered) return;
+		registered = true;
+		try {
+			for (const definition of definitions) {
+				const remove = api.registerFixedInputEditor(definition);
+				if (typeof remove !== "function") throw new TypeError("Invalid fixed input registration disposer.");
+				removers.push(remove);
+			}
+		} catch (error) {
+			release();
+			throw error;
+		}
+	};
+	const restore = () => {
+		between = false;
+		try {
+			register();
+		} catch (error) {
+			console.error("Fixed input editors were not registered again:", error);
+		}
+	};
+	const suspend = () => {
+		between = true;
+		release();
+	};
+	const dispose = () => {
+		if (disposed) return;
+		disposed = true;
+		if (events.off) {
+			events.off("RUNTIME_DISPOSED", suspend);
+			events.off("PROJECT_LOADED", restore);
+		}
+		release();
+	};
+	try {
+		register();
+		if (events.on) {
+			events.on("RUNTIME_DISPOSED", suspend);
+			events.on("PROJECT_LOADED", restore);
+		}
+	} catch (error) {
+		dispose();
+		throw error;
+	}
+	return {
+		register,
+		betweenProjects: () => between,
+		dispose
+	};
+}
+/**
+* For an extension whose blocks change: call `ensure` from each `getInfo`. It registers again only
+* when the blocks or the GUI changed, or when the editors are not registered now.
+*/
+function createFixedInputRegistration(scratch, definitions, { waitForProject = false } = {}) {
+	const host = scratch || {};
+	let current;
+	let activeApi;
+	let activeEditors = "";
+	let disposed = false;
+	const stop = () => {
+		const previous = current;
+		current = void 0;
+		if (previous) previous.dispose();
+	};
+	return {
+		ensure(opcodes) {
+			if (disposed) return;
+			const visible = definitions().filter((definition) => definition.opcodes.every((opcode) => opcodes.includes(opcode)));
+			const { gui = {}, vm = {} } = host;
+			const editors = visible.map(({ editorId }) => editorId).join("\n");
+			if (current && gui.blockEditors === activeApi && editors === activeEditors) {
+				if (!waitForProject || !current.betweenProjects()) current.register();
+				return;
+			}
+			stop();
+			if (!visible.length) return;
+			activeApi = gui.blockEditors;
+			activeEditors = editors;
+			current = startRegistration(scratch, vm.runtime, visible);
+		},
+		dispose() {
+			disposed = true;
+			stop();
+		}
+	};
 }
 var block_editor_fixed_inputs_schema_default = {
 	$schema: "https://json-schema.org/draft/2020-12/schema",
@@ -235,79 +339,7 @@ var fixedInputEditors = [{
 		"H"
 	]), binding("showQrCodeWithin", "SIZE")]
 }];
-/**
-* Register only currently declared opcodes; release obsolete feature-flag scopes.
-*
-* Every project load disposes the runtime, which releases the registrations, but the extension
-* stays loaded for the next project: the same opcodes are registered again once that project has
-* loaded. Only `dispose()` is final.
-*/
-function fixedInputRegistration(scratch) {
-	const host = typeof scratch === "object" && scratch !== null ? scratch : {};
-	let active;
-	let activeOpcodes = "";
-	let lastOpcodes;
-	const removers = [];
-	let disposed = false;
-	let released = false;
-	let listening = false;
-	const release = () => {
-		for (const remove of removers.splice(0).reverse()) remove();
-		active = void 0;
-		activeOpcodes = "";
-	};
-	const runtimeDisposed = () => {
-		release();
-		released = true;
-	};
-	const projectLoaded = () => {
-		if (!released || lastOpcodes === void 0) return;
-		released = false;
-		try {
-			registration.ensure(lastOpcodes);
-		} catch {}
-	};
-	const shutdown = () => {
-		disposed = true;
-		released = false;
-		if (listening) {
-			host.vm?.runtime?.off?.("RUNTIME_DISPOSED", runtimeDisposed);
-			host.vm?.runtime?.off?.("PROJECT_LOADED", projectLoaded);
-			listening = false;
-		}
-		release();
-	};
-	const registration = {
-		ensure(opcodes) {
-			const api = host.gui?.blockEditors;
-			const signature = [...new Set(opcodes)].sort().join("\0");
-			if (disposed || api === active && signature === activeOpcodes) return;
-			release();
-			released = false;
-			lastOpcodes = [...opcodes];
-			if (api?.apiVersion !== 1 || typeof api.registerFixedInputEditor !== "function") return;
-			try {
-				for (const definition of fixedInputEditors) if (definition.opcodes.every((opcode) => opcodes.includes(opcode))) {
-					const remove = api.registerFixedInputEditor.call(api, definition);
-					if (typeof remove !== "function") throw new TypeError("Invalid fixed registration cleanup.");
-					removers.push(remove);
-				}
-				active = api;
-				activeOpcodes = signature;
-				if (!listening) {
-					host.vm?.runtime?.on?.("RUNTIME_DISPOSED", runtimeDisposed);
-					host.vm?.runtime?.on?.("PROJECT_LOADED", projectLoaded);
-					listening = true;
-				}
-			} catch (error) {
-				release();
-				throw error;
-			}
-		},
-		dispose: shutdown
-	};
-	return registration;
-}
+var fixedInputRegistration = (scratch) => createFixedInputRegistration(scratch, () => fixedInputEditors);
 var block_definitions_default = {
 	extensionName: "QR Display",
 	blocks: [
