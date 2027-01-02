@@ -38,7 +38,7 @@ Run `pnpm run samples:build` after source/bundle changes and `pnpm run samples:c
 - Reports why a QR code could not be shown, such as `text-too-long`.
 - Exposes the same display to other unsandboxed extensions.
 
-## Requirements and Safety
+## Requirements and safety
 
 - TurboWarp custom extensions loaded with **Run extension without sandbox**. The
   extension swaps a sprite's renderer skin, which the sandbox does not allow.
@@ -86,7 +86,7 @@ unit, so where its edges land depends only on the sprite's position: codes of
 and at some other positions failed at 1.5 or 2.5.
 Switching costume takes the QR code off, which `showing QR code?` reports.
 
-## Block Reference
+## Block reference
 
 <!-- BEGIN GENERATED BLOCKS -->
 
