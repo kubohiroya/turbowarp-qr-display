@@ -48,13 +48,13 @@ Run `pnpm run samples:build` after source/bundle changes and `pnpm run samples:c
 ## Installation
 
 ```text
-https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-qr-display@0.8.5/dist/qr-display.js
+https://cdn.jsdelivr.net/npm/@kubohiroya/turbowarp-qr-display@0.8.6/dist/qr-display.js
 ```
 
 For npm hosts:
 
 ```bash
-pnpm add @kubohiroya/turbowarp-qr-display@0.8.5
+pnpm add @kubohiroya/turbowarp-qr-display@0.8.6
 ```
 
 ## Quick Start

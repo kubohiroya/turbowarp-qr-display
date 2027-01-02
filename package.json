@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-qr-display",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "author": {
     "name": "Hiroya Kubo",
     "email": "hiroya@cuc.ac.jp",
@@ -76,7 +76,7 @@
     "typescript-eslint": "^8.66.0",
     "vite": "^8.2.2",
     "vitest": "^4.1.10",
-    "@kubohiroya/turbowarp-extension-data-editor": "^0.13.8"
+    "@kubohiroya/turbowarp-extension-data-editor": "^0.13.12"
   },
   "keywords": [
     "turbowarp",
